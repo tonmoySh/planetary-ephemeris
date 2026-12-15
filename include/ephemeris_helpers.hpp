@@ -23,7 +23,8 @@ struct PlanetFields {
 // every call
 template <template <Planet> class FieldTemplate, typename Func,
           typename... Args>
-PlanetFields<FieldTemplate> populatePlanetFields(Func&& f, Args&&... args) {
+inline constexpr PlanetFields<FieldTemplate> populatePlanetFields(
+    Func&& f, Args&&... args) {
   return PlanetFields<FieldTemplate> {
     .sun = f.template operator()<Planet::Sun>(std::forward<Args>(args)...),
     .moon = f.template operator()<Planet::Moon>(std::forward<Args>(args)...),
@@ -39,7 +40,8 @@ PlanetFields<FieldTemplate> populatePlanetFields(Func&& f, Args&&... args) {
 
 // Returns a copy of the field stored in PlanetFields for a Planet P
 template <Planet P, template <Planet> class FieldTemplate>
-FieldTemplate<P> getField(const PlanetFields<FieldTemplate>& planetFields) {
+inline constexpr FieldTemplate<P> getField(
+    const PlanetFields<FieldTemplate>& planetFields) noexcept {
   if constexpr (P == Planet::Sun) {
     return planetFields.sun;
   }
@@ -78,7 +80,8 @@ struct PlanetValues {
 // Populates a PlanetValues instance for each Planet and forwarding args to
 // every call
 template <typename T = double, typename Func, typename... Args>
-PlanetValues<T> populatePlanetValues(Func&& f, Args&&... args) {
+inline constexpr PlanetValues<T> populatePlanetValues(Func&& f,
+                                                      Args&&... args) {
   return PlanetValues<T> {
     .sun = f.template operator()<Planet::Sun>(std::forward<Args>(args)...),
     .moon = f.template operator()<Planet::Moon>(std::forward<Args>(args)...),
@@ -94,7 +97,7 @@ PlanetValues<T> populatePlanetValues(Func&& f, Args&&... args) {
 
 // Returns a copy of the value stored in PlanetValues for a Planet P
 template <Planet P, typename T>
-T getValues(const PlanetValues<T>& planetValues) {
+inline constexpr T getValues(const PlanetValues<T>& planetValues) noexcept {
   if constexpr (P == Planet::Sun) {
     return planetValues.sun;
   }
