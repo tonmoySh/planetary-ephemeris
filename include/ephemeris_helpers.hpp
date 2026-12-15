@@ -120,4 +120,33 @@ inline constexpr T getValues(const PlanetValues<T>& planetValues) noexcept {
     return planetValues.saturn;
   }
 }
+
+// Apply perturbation correction to a rectangular ecliptic coordinate for
+// eligible (Planet, Origin) pairs
+template <Planet P, Origin O>
+concept CorrectablePlanet =
+    (P == Planet::Moon && O == Origin::Geocentric)
+    || (P == Planet::Jupiter && O == Origin::Heliocentric)
+    || (P == Planet::Saturn && O == Origin::Heliocentric);
+
+template <Planet P, Origin O>
+  requires CorrectablePlanet<P, O>
+inline RectangularCoordinate<P, O, Frame::Ecliptic> correctPerturbationTerms(
+    const RectangularCoordinate<P, O, Frame::Ecliptic>& rectEclipticPlanet,
+    const OrbitalElements<P>& orbitPlanet,
+    const OrbitalElements<PerturbationTraits<P>::perturber>&
+        orbitPerturber) noexcept {
+  SphericalCoordinate<P, O, Frame::Ecliptic> sphrEclipticPlanet{
+      rectEclipticPlanet.toSpherical()};
+  SphericalCoordinate<P, O, Frame::Ecliptic> sphrEclipticPerturbationPlanet{
+      calculatePerturbation<P>(orbitPlanet, orbitPerturber)};
+  RectangularCoordinate<P, O, Frame::Ecliptic> rectEclipticPerturbationPlanet{
+      sphrEclipticPerturbationPlanet.toRectangular()};
+
+  return RectangularCoordinate<P, O, Frame::Ecliptic> {
+    .x = rectEclipticPlanet.x + rectEclipticPerturbationPlanet.x,
+    .y = rectEclipticPlanet.y + rectEclipticPerturbationPlanet.y,
+    .z = rectEclipticPlanet.z + rectEclipticPerturbationPlanet.z
+  }
+}
 }  // namespace eph
