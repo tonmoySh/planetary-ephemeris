@@ -1,7 +1,6 @@
 #include "ephemeris.hpp"
 
 #include <cmath>
-#include <cstdint>
 
 #include "constants.hpp"
 #include "math_helpers.hpp"

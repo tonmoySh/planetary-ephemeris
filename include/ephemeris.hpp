@@ -4,7 +4,7 @@
 #include <cstdint>
 
 namespace eph {
-enum class Planet : uint8_t {
+enum class Planet : std::uint8_t {
   Sun,
   Moon,
   Mercury,
@@ -15,9 +15,9 @@ enum class Planet : uint8_t {
   Count
 };
 
-enum class Frame : uint8_t { Ecliptic, Equatorial };
+enum class Frame : std::uint8_t { Ecliptic, Equatorial };
 
-enum class Origin : uint8_t { Heliocentric, Geocentric };
+enum class Origin : std::uint8_t { Heliocentric, Geocentric };
 
 template <Planet P>
 struct OrbitalElements {
