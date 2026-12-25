@@ -1,7 +1,9 @@
 #pragma once
 
+#include <chrono>
 #include <concepts>
 #include <cstdint>
+#include <optional>
 
 namespace eph {
 enum class Planet : std::uint8_t {
@@ -114,6 +116,44 @@ OrbitalElements<Planet::Saturn> getOrbitalElements<Planet::Saturn>(
 
 // -- ORBITAL & EPHEMERIS CALCULATIONS --
 
+// Day number since 1999 December 31, 00:00 UT (d = 0.0)
+constexpr std::optional<double> getDayNumberUt(std::int32_t year,
+                                               std::uint8_t month,
+                                               std::uint8_t day,
+                                               std::uint8_t hour,
+                                               std::uint8_t minute) noexcept {
+  std::chrono::year_month_day ymd{
+      std::chrono::year{static_cast<int>(year)},
+      std::chrono::month{static_cast<unsigned>(month)},
+      std::chrono::day{static_cast<unsigned>(day)}};
+
+  // reject invalid (non-calendar) date and time
+  if (!ymd.ok() || hour > 23 || minute > 59) {
+    return std::nullopt;
+  }
+
+  const double timeUT{hour + minute / constants::kMinutesPerHour};
+  // the following formula is valid for the entire Gregorian Calendar
+  // here the division operations must be integer divisions
+  const long long dayNumberInteger{
+      367 * static_cast<long long>(year)
+      - 7
+            * (static_cast<long long>(year)
+               + (static_cast<long long>(month) + 9) / 12)
+            / 4
+      - 3
+            * ((static_cast<long long>(year)
+                + (static_cast<long long>(month) - 9) / 7)
+                   / 100
+               + 1)
+            / 4
+      + 275 * static_cast<long long>(month) / 9 + static_cast<long long>(day)
+      - 730515};
+
+  return (static_cast<double>(dayNumberInteger)
+          + timeUT / eph::constants::kHoursPerDay);
+}
+
 double getEclipticObliquity(double dayNumber) noexcept;
 
 template <Planet P>
@@ -222,9 +262,8 @@ struct PerturbationTraits<Planet::Saturn> {
 
 // Pertubation calculation - primary declaration
 template <Planet P>
-// prior to C++20, 'typename' is required here as the return type
-// 'PerturbationTraits<P>::ResultType' is dependent on Non-type template
-// parameter 'P', where 'P' is yet unknown
+// as of C++20/23, `typename` remains required here because ResultType
+// dependents on non-type template parameter `P`, which may be specialised
 typename PerturbationTraits<P>::ResultType calculatePerturbation(
     const OrbitalElements<P>& orbitPrimary,
     const OrbitalElements<PerturbationTraits<P>::perturber>&
