@@ -5,6 +5,8 @@
 #include <cstdint>
 #include <optional>
 
+#include <constants.hpp>
+
 namespace eph {
 enum class Planet : std::uint8_t {
   Sun,
@@ -151,7 +153,7 @@ constexpr std::optional<double> getDayNumberUt(std::int32_t year,
       - 730515};
 
   return (static_cast<double>(dayNumberInteger)
-          + timeUT / eph::constants::kHoursPerDay);
+          + timeUT / constants::kHoursPerDay);
 }
 
 double getEclipticObliquity(double dayNumber) noexcept;
