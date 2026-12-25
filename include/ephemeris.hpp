@@ -171,9 +171,9 @@ toHeliocentric(
     const RectangularCoordinate<Planet::Sun, Origin::Geocentric, F>&
         geocentricSun) noexcept {
   return RectangularCoordinate<P, Origin::Heliocentric, F>{
-      .x = geocentricP.x - geocentricSun.x,
-      .y = geocentricP.y - geocentricSun.y,
-      .z = geocentricP.z - geocentricSun.z};
+      .x = geocentricPlanet.x - geocentricSun.x,
+      .y = geocentricPlanet.y - geocentricSun.y,
+      .z = geocentricPlanet.z - geocentricSun.z};
 }
 
 template <Planet P, Frame F>
@@ -183,9 +183,9 @@ inline constexpr RectangularCoordinate<P, Origin::Geocentric, F> toGeocentric(
     const RectangularCoordinate<Planet::Sun, Origin::Geocentric, F>&
         geocentricSun) noexcept {
   return RectangularCoordinate<P, Origin::Geocentric, F>{
-      .x = heliocentricP.x + geocentricSun.x,
-      .y = heliocentricP.y + geocentricSun.y,
-      .z = heliocentricP.z + geocentricSun.z};
+      .x = heliocentricPlanet.x + geocentricSun.x,
+      .y = heliocentricPlanet.y + geocentricSun.y,
+      .z = heliocentricPlanet.z + geocentricSun.z};
 }
 
 // -- PRECESSION & PERTURBATION TERMS --

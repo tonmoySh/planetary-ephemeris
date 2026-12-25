@@ -171,7 +171,7 @@ double calculateFirstOrderEccentricAnomaly(
     const OrbitalElements<P>& orbit) noexcept {
   return (math::normaliseAngle360(
       orbit.meanAnomaly
-      + (1.0 / math::kRadianPerDegree) * orbit.eccentricity
+      + (1.0 / constants::kRadianPerDegree) * orbit.eccentricity
             * math::sind(orbit.meanAnomaly)
             * (1.0 + orbit.eccentricity * math::cosd(orbit.meanAnomaly))));
 }
@@ -186,7 +186,7 @@ double calculateEccentricAnomaly(const OrbitalElements<P>& orbit,
     eccentricAnomaly = math::normaliseAngle360(
         firstOrderEccentricAnomaly
         - (firstOrderEccentricAnomaly
-           - (1.0 / math::kRadianPerDegree) * orbit.eccentricity
+           - (1.0 / constants::kRadianPerDegree) * orbit.eccentricity
                  * math::sind(firstOrderEccentricAnomaly)
            - orbit.meanAnomaly)
               / (1.0 - orbit.eccentricity * math::cosd(orbit.meanAnomaly)));
@@ -204,9 +204,9 @@ OrbitalPlanePosition<P> calculateOrbitalPlanePosition(
               * (math::cosd(eccentricAnomaly) + orbit.eccentricity)};
   double yorb{orbit.semiMajorAxis
               * math::sind(1.0 - orbit.eccentricity * orbit.eccentricity)};
-  return OrbitalPlanePosition<P> {
+  return OrbitalPlanePosition<P>{
     .x = xorb, .y = yorb, .r = std::sqrt(xorb * xorb + yorb * yorb),
-    .trueAnomaly = math::atan2d(yorb, xorb);
+    .trueAnomaly = math::atan2d(yorb, xorb)
     // .r = orbit.semiMajorAxis * (1.0 - orbit.eccentricity *
     // math::cosd(eccentricAnomaly)), .trueAnomaly = math::atan2d(std::sqrt(1.0
     // - orbit.eccentricity * orbit.eccentricity) *
@@ -273,26 +273,26 @@ template <Planet P, Origin O>
 RectangularCoordinate<P, O, Frame::Equatorial> toEquatorial(
     const RectangularCoordinate<P, O, Frame::Ecliptic>& eclipticCoordinate,
     double eclipticObliquity) noexcept {
-  return RectangularCoordinate<P, O, Frame::Equatorial> {
+  return RectangularCoordinate<P, O, Frame::Equatorial>{
     .x = eclipticCoordinate.x,
     .y = eclipticCoordinate.y * math::cosd(eclipticObliquity)
          - eclipticCoordinate.z * math::sind(eclipticObliquity),
     .z = eclipticCoordinate.y * math::sind(eclipticObliquity)
          + eclipticCoordinate.z * math::cosd(eclipticObliquity)
-  }
+  };
 }
 
 template <Planet P, Origin O>
 RectangularCoordinate<P, O, Frame::Ecliptic> toEcliptic(
     const RectangularCoordinate<P, O, Frame::Equatorial>& equatorialCoordinate,
     double eclipticObliquity) noexcept {
-  return RectangularCoordinate<P, O, Frame::Ecliptic> {
+  return RectangularCoordinate<P, O, Frame::Ecliptic>{
     .x = equatorialCoordinate.x,
     .y = equatorialCoordinate.y * math::cosd(-eclipticObliquity)
          - equatorialCoordinate.z * math::sind(-eclipticObliquity),
     .z = equatorialCoordinate.y * math::sind(-eclipticObliquity)
          + equatorialCoordinate.z * math::cosd(-eclipticObliquity)
-  }
+  };
 }
 
 // -- PRECESSION & PERTURBATION TERMS --
