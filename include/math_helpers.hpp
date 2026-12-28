@@ -35,8 +35,8 @@ inline double atan2d(double y, double x) noexcept {
 
 inline double normaliseAngle360(double deg) noexcept {
   return deg
-         - (constants::kDegreesPerTwoPiRadians
-            * std::floor(deg / constants::kDegreesPerTwoPiRadians));
+         - (constants::kDegreesPerFullCircle
+            * std::floor(deg / constants::kDegreesPerFullCircle));
 }
 
 inline double normaliseAngle30(double deg) noexcept {

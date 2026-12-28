@@ -264,7 +264,7 @@ double calculateHorizonAscendantLongitude(double siderealTime,
           -math::cosd(siderealTime * 15),
           (math::sind(siderealTime * 15) * math::cosd(eclipticObliquity))
               + (math::tand(horizonLatitude) * math::sind(eclipticObliquity)))
-      + constants::kDegreesPerPiRadians);
+      + constants::kDegreesPerHalfCircle);
 }
 
 // -- FRAME & ORIGIN TRANSFORMATION --
