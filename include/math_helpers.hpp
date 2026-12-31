@@ -3,48 +3,51 @@
 #include <cmath>
 
 #include "constants.hpp"
+#include "units.hpp"
 
 namespace eph::math {
-inline double sind(double deg) noexcept {
-  return std::sin(deg * constants::kRadianPerDegree);
+
+inline double sind(Degree deg) noexcept {
+  return std::sin(deg.value * constants::kRadianPerDegree);
 }
 
-inline double cosd(double deg) noexcept {
-  return std::cos(deg * constants::kRadianPerDegree);
+inline double cosd(Degree deg) noexcept {
+  return std::cos(deg.value * constants::kRadianPerDegree);
 }
 
-inline double tand(double deg) noexcept {
-  return std::tan(deg * constants::kRadianPerDegree);
+inline double tand(Degree deg) noexcept {
+  return std::tan(deg.value * constants::kRadianPerDegree);
 }
 
-inline double asind(double val) noexcept {
-  return std::asin(val) / constants::kRadianPerDegree;
+inline Degree asind(double val) noexcept {
+  return Degree{std::asin(val) / constants::kRadianPerDegree};
 }
 
-inline double acosd(double val) noexcept {
-  return std::acos(val) / constants::kRadianPerDegree;
+inline Degree acosd(double val) noexcept {
+  return Degree{std::acos(val) / constants::kRadianPerDegree};
 }
 
-inline double atand(double val) noexcept {
-  return std::atan(val) / constants::kRadianPerDegree;
+inline Degree atand(double val) noexcept {
+  return Degree{std::atan(val) / constants::kRadianPerDegree};
 }
 
-inline double atan2d(double y, double x) noexcept {
-  return std::atan2(y, x) / constants::kRadianPerDegree;
+inline Degree atan2d(double y, double x) noexcept {
+  return Degree{std::atan2(y, x) / constants::kRadianPerDegree};
 }
 
-inline double normaliseAngle360(double deg) noexcept {
-  return deg
-         - (constants::kDegreesPerFullCircle
-            * std::floor(deg / constants::kDegreesPerFullCircle));
+inline Degree normaliseAngle360(Degree deg) noexcept {
+  return (deg
+          - (constants::kDegreesPerFullCircle
+             * std::floor(deg / constants::kDegreesPerFullCircle)));
 }
 
-inline double normaliseAngle30(double deg) noexcept {
-  return deg - (30.0 * std::floor(deg / 30.0));
+inline Degree normaliseAngle30(Degree deg) noexcept {
+  return (deg - Degree{30.0 * std::floor(deg.value / 30.0)});
 }
 
-inline double normaliseHour(double hr) noexcept {
-  return hr
-         - (constants::kHoursPerDay * std::floor(hr / constants::kHoursPerDay));
+inline Hour normaliseHour(Hour hr) noexcept {
+  return (
+      hr
+      - (constants::kHoursPerDay * std::floor(hr / constants::kHoursPerDay)));
 }
 }  // namespace eph::math

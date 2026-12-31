@@ -5,89 +5,11 @@
 #include <cstdint>
 #include <optional>
 
-#include <constants.hpp>
+#include "constants.hpp"
+#include "types.hpp"
+#include "units.hpp"
 
 namespace eph {
-enum class Planet : std::uint8_t {
-  Sun,
-  Moon,
-  Mercury,
-  Venus,
-  Mars,
-  Jupiter,
-  Saturn,
-  Count
-};
-
-enum class Frame : std::uint8_t { Ecliptic, Equatorial };
-
-enum class Origin : std::uint8_t { Heliocentric, Geocentric };
-
-template <Planet P>
-struct OrbitalElements {
-  double longitudeOfAscendingNode{};  // N
-  double inclination{};               // i
-  double argumentOfPerihelion{};      // w
-  double semiMajorAxis{};             // a
-  double eccentricity{};              // e
-  double meanAnomaly{};               // M
-};
-
-// Rectangular Coordinate - primary template struct declaration
-template <Planet P, Origin O, Frame F>
-struct RectangularCoordinate;
-
-// Spherica Coordinate - primary template struct declaration
-template <Planet P, Origin O, Frame F>
-struct SphericalCoordinate;
-
-// Rectangular Coordinate - partial specialisation for Ecliptic
-template <Planet P, Origin O>
-struct RectangularCoordinate<P, O, Frame::Ecliptic> {
-  double x{};
-  double y{};
-  double z{};
-
-  SphericalCoordinate<P, O, Frame::Ecliptic> toSpherical() const noexcept;
-};
-
-// Rectangular Coordinate - partial specialisation for Equatorial
-template <Planet P, Origin O>
-struct RectangularCoordinate<P, O, Frame::Equatorial> {
-  double x{};
-  double y{};
-  double z{};
-
-  SphericalCoordinate<P, O, Frame::Equatorial> toSpherical() const noexcept;
-};
-
-// Spherical Coordinate - partial specialisation for Ecliptic
-template <Planet P, Origin O>
-struct SphericalCoordinate<P, O, Frame::Ecliptic> {
-  double r{};
-  double longitude{};
-  double latitude{};
-
-  RectangularCoordinate<P, O, Frame::Ecliptic> toRectangular() const noexcept;
-};
-
-// Spherical Coordinate - partial specialisation for Equatorial
-template <Planet P, Origin O>
-struct SphericalCoordinate<P, O, Frame::Equatorial> {
-  double r{};
-  double rightAscension{};
-  double declination{};
-
-  RectangularCoordinate<P, O, Frame::Equatorial> toRectangular() const noexcept;
-};
-
-template <Planet P>
-struct OrbitalPlanePosition {
-  double x{};
-  double y{};
-  double r{};
-  double trueAnomaly{};
-};
 
 // Orbital elements - primary template declaration
 template <Planet P>
@@ -119,84 +41,83 @@ OrbitalElements<Planet::Saturn> getOrbitalElements<Planet::Saturn>(
 // -- ORBITAL & EPHEMERIS CALCULATIONS --
 
 // Day number since 1999 December 31, 00:00 UT (d = 0.0)
-constexpr std::optional<double> getDayNumberUt(std::int32_t year,
-                                               std::uint8_t month,
-                                               std::uint8_t day,
-                                               std::uint8_t hour,
-                                               std::uint8_t minute) noexcept {
-  std::chrono::year_month_day ymd{
-      std::chrono::year{static_cast<int>(year)},
-      std::chrono::month{static_cast<unsigned>(month)},
-      std::chrono::day{static_cast<unsigned>(day)}};
+inline constexpr std::optional<double> getDayNumberUt(DateTime dt) noexcept {
+  const std::chrono::year_month_day ymd{
+      std::chrono::year{static_cast<int>(dt.year)},
+      std::chrono::month{static_cast<unsigned>(dt.month)},
+      std::chrono::day{static_cast<unsigned>(dt.day)}};
 
   // reject invalid (non-calendar) date and time
-  if (!ymd.ok() || hour > 23 || minute > 59) {
+  if (!ymd.ok() || dt.hour > 23 || dt.minute > 59) {
     return std::nullopt;
   }
 
-  const double timeUT{hour + minute / constants::kMinutesPerHour};
+  const Hour timeUT{static_cast<double>(dt.hour)
+                    + static_cast<double>(dt.minute)
+                          / constants::kMinutesPerHour};
+
   // the following formula is valid for the entire Gregorian Calendar
   // here the division operations must be integer divisions
   const long long dayNumberInteger{
-      367 * static_cast<long long>(year)
+      367 * static_cast<long long>(dt.year)
       - 7
-            * (static_cast<long long>(year)
-               + (static_cast<long long>(month) + 9) / 12)
+            * (static_cast<long long>(dt.year)
+               + (static_cast<long long>(dt.month) + 9) / 12)
             / 4
       - 3
-            * ((static_cast<long long>(year)
-                + (static_cast<long long>(month) - 9) / 7)
+            * ((static_cast<long long>(dt.year)
+                + (static_cast<long long>(dt.month) - 9) / 7)
                    / 100
                + 1)
             / 4
-      + 275 * static_cast<long long>(month) / 9 + static_cast<long long>(day)
-      - 730515};
+      + 275 * static_cast<long long>(dt.month) / 9
+      + static_cast<long long>(dt.day) - 730515};
 
   return (static_cast<double>(dayNumberInteger)
           + timeUT / constants::kHoursPerDay);
 }
 
-double getEclipticObliquity(double dayNumber) noexcept;
+Degree getEclipticObliquity(double dayNumber) noexcept;
 
 template <Planet P>
-double calculateMeanLongitude(const OrbitalElements<P>& orbit) noexcept;
+Degree calculateMeanLongitude(const OrbitalElements<P>& orbit) noexcept;
 
 template <Planet P>
-double calculateFirstOrderEccentricAnomaly(
+Degree calculateFirstOrderEccentricAnomaly(
     const OrbitalElements<P>& orbit) noexcept;
 
 template <Planet P>
-double calculateEccentricAnomaly(const OrbitalElements<P>& orbit,
+Degree calculateEccentricAnomaly(const OrbitalElements<P>& orbit,
                                  double accuracy) noexcept;
 
 template <Planet P>
 OrbitalPlanePosition<P> calculateOrbitalPlanePosition(
-    const OrbitalElements<P>& orbit, double eccentricAnomaly) noexcept;
+    const OrbitalElements<P>& orbit, Degree eccentricAnomaly) noexcept;
 
 template <Planet P, Origin O>
 RectangularCoordinate<P, O, Frame::Ecliptic> calculateEclipticCoordinate(
     const OrbitalElements<P>& orbit,
     const OrbitalPlanePosition<P>& orbitalPlane) noexcept;
 
-double calculateSiderealTime(
-    double universalTime, double horizonLongitude,
+Hour calculateSiderealTime(
+    Hour universalTime, Degree horizonLongitude,
     const OrbitalElements<Planet::Sun>& orbitSun) noexcept;
 
-double calculateHorizonAscendantLongitude(double siderealTime,
-                                          double eclipticObliquity,
-                                          double horizonLatitude) noexcept;
+Degree calculateHorizonAscendantLongitude(Hour siderealTime,
+                                          Degree eclipticObliquity,
+                                          Degree horizonLatitude) noexcept;
 
 // -- FRAME & ORIGIN TRANSFORMATION --
 
 template <Planet P, Origin O>
 RectangularCoordinate<P, O, Frame::Equatorial> toEquatorial(
     const RectangularCoordinate<P, O, Frame::Ecliptic>& eclipticCoordinate,
-    double eclipticObliquity) noexcept;
+    Degree eclipticObliquity) noexcept;
 
 template <Planet P, Origin O>
 RectangularCoordinate<P, O, Frame::Ecliptic> toEcliptic(
     const RectangularCoordinate<P, O, Frame::Equatorial>& equatorialCoordinate,
-    double eclipticObliquity) noexcept;
+    Degree eclipticObliquity) noexcept;
 
 // restrict geocentric <-> heliocentric conversions strictly to Me, Ve, Ma, Ju,
 // Sa
@@ -232,7 +153,7 @@ inline constexpr RectangularCoordinate<P, Origin::Geocentric, F> toGeocentric(
 
 // -- PRECESSION & PERTURBATION TERMS --
 
-double calculatePrecession(double epochYear, double dayNumber) noexcept;
+Degree calculatePrecession(double epochYear, double dayNumber) noexcept;
 
 // Type trait - primary declaration
 template <Planet P>
