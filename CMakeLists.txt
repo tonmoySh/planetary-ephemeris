@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.22)
 
 project(planetary-ephemeris
   VERSION 0.1.0
-  DESCRIPTION "C++20 static library for planetary ephemeris calculations"
+  DESCRIPTION "C++23 static library for planetary ephemeris calculations"
   LANGUAGES CXX)
 
 # Static library containing the ephemeris implementation
@@ -17,7 +17,8 @@ target_include_directories(planetary_ephemeris PUBLIC
 )
 
 # Min. C++ standard
-target_compile_features(planetary_ephemeris PUBLIC cxx_std_20)
+target_compile_features(planetary_ephemeris PUBLIC cxx_std_23)
+set_target_properties(planetary_ephemeris PROPERTIES CXX_STANDARD_REQUIRED ON)
 
 # Compiler warning flags
 if (MSVC)
