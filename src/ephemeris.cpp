@@ -186,7 +186,9 @@ Degree calculateEccentricAnomaly(const OrbitalElements<P>& orbit,
            - constants::kDegreesPerRadian * orbit.eccentricity
                  * math::sind(firstOrderEccentricAnomaly)
            - orbit.meanAnomaly)
-              / (1.0 - orbit.eccentricity * math::cosd(orbit.meanAnomaly)));
+              / (1.0
+                 - orbit.eccentricity
+                       * math::cosd(firstOrderEccentricAnomaly)));
     difference =
         std::abs((eccentricAnomaly - firstOrderEccentricAnomaly).value);
     firstOrderEccentricAnomaly = eccentricAnomaly;
@@ -199,9 +201,10 @@ template <Planet P>
 OrbitalPlanePosition<P> calculateOrbitalPlanePosition(
     const OrbitalElements<P>& orbit, Degree eccentricAnomaly) noexcept {
   double xorb{orbit.semiMajorAxis
-              * (math::cosd(eccentricAnomaly) + orbit.eccentricity)};
+              * (math::cosd(eccentricAnomaly) - orbit.eccentricity)};
   double yorb{orbit.semiMajorAxis
-              * math::sind(1.0 - orbit.eccentricity * orbit.eccentricity)};
+              * std::sqrt(1.0 - orbit.eccentricity * orbit.eccentricity)
+              * math::sind(eccentricAnomaly)};
   return OrbitalPlanePosition<P>{
       .x = xorb,
       .y = yorb,
@@ -242,8 +245,8 @@ RectangularCoordinate<P, O, Frame::Ecliptic> calculateEclipticCoordinate(
            * math::sind(orbit.inclination)};
 }
 
-Hour calculateSiderealTime(
-    Hour universalTime, Degree horizonLongitude,
+Hour calculateLocalSiderealTime(
+    Hour universalTime, Degree terrestrialLongitude,
     const OrbitalElements<Planet::Sun>& orbitSun) noexcept {
   const Hour meanLongitudeSun{
       calculateMeanLongitude<Planet::Sun>(orbitSun).toHour()};
@@ -253,20 +256,35 @@ Hour calculateSiderealTime(
                                   // at 0:00
 
   return math::normalise<Hour>(
-      (gmst0 + universalTime + horizonLongitude.toHour()),
+      (gmst0 + universalTime + terrestrialLongitude.toHour()),
       constants::kHoursPerDay);
 }
 
-Degree calculateHorizonAscendantLongitude(Hour siderealTime,
+// Ecliptic longitude of the horizon descendant (west) point
+// Ecliptic latitude is 0 degrees by definition
+Degree calculateHorizonDescendantLongitude(
+    Hour localSiderealTime, Degree eclipticObliquity,
+    Degree terrestrialLatitude) noexcept {
+  const Degree localSiderealTimeInDeg{localSiderealTime.toDegree()};
+  const double numerator{-math::cosd(localSiderealTimeInDeg)};
+  const double denominator{
+      (math::sind(localSiderealTimeInDeg) * math::cosd(eclipticObliquity))
+      + (math::tand(terrestrialLatitude) * math::sind(eclipticObliquity))};
+  return math::normalise<Degree>(math::atan2d(numerator, denominator),
+                                 constants::kDegreesPerFullCircle);
+}
+
+// Ecliptic longitude of the horizon ascendant (east) point
+// Ecliptic latitude is 0 degrees by definition
+Degree calculateHorizonAscendantLongitude(Hour localSiderealTime,
                                           Degree eclipticObliquity,
-                                          Degree horizonLatitude) noexcept {
+                                          Degree terrestrialLatitude) noexcept {
+  const Degree horizonDescendantLongitude{calculateHorizonDescendantLongitude(
+      localSiderealTime, eclipticObliquity, terrestrialLatitude)};
   return math::normalise<Degree>(
-      (math::atan2d(
-           -math::cosd(siderealTime.toDegree()),
-           (math::sind(siderealTime.toDegree()) * math::cosd(eclipticObliquity))
-               + (math::tand(horizonLatitude) * math::sind(eclipticObliquity)))
-       + constants::kDegreesPerHalfCircle),
-      constants::kDegreesPerFullCircle);
+      (horizonDescendantLongitude + constants::kDegreesPerHalfCircle),
+      constants::kDegreesPerFullCircle);  // the ascendant (east) and descendant
+                                          // (west) points are 180 degrees apart
 }
 
 // -- FRAME & ORIGIN TRANSFORMATION --
@@ -297,7 +315,8 @@ RectangularCoordinate<P, O, Frame::Ecliptic> toEcliptic(
 
 // -- PRECESSION & PERTURBATION TERMS --
 
-Degree calculatePrecession(double epochYear, double dayNumber) noexcept {
+Degree calculateLongitudePrecessionOffsetFromEpoch(double epochYear,
+                                                   double dayNumber) noexcept {
   return (Degree{3.82394E-5} * (365.2422 * (epochYear - 2000.0) - dayNumber));
 }
 
@@ -316,21 +335,22 @@ PerturbationTraits<Planet::Moon>::ResultType calculatePerturbation(
 
   // longituidinal perturbation terms in degrees
   const Degree lonTermEvection{
-      -1.274 * math::sind(orbitPrimary.meanAnomaly - 2 * meanElongationMoon)};
-  const Degree lonTermVariation{0.658 * math::sind(2 * meanElongationMoon)};
+      -1.274 * math::sind(orbitPrimary.meanAnomaly - 2.0 * meanElongationMoon)};
+  const Degree lonTermVariation{0.658 * math::sind(2.0 * meanElongationMoon)};
   const Degree lonTermYearlyEquation{-0.186
                                      * math::sind(orbitPerturber.meanAnomaly)};
   const Degree lonTerm3{
       -0.059
-      * math::sind(2 * orbitPrimary.meanAnomaly - 2 * meanElongationMoon)};
+      * math::sind(2.0 * orbitPrimary.meanAnomaly - 2.0 * meanElongationMoon)};
   const Degree lonTerm4{-0.057
                         * math::sind(orbitPrimary.meanAnomaly
-                                     - 2 * meanElongationMoon
+                                     - 2.0 * meanElongationMoon
                                      + orbitPerturber.meanAnomaly)};
   const Degree lonTerm5{
-      0.053 * math::sind(orbitPrimary.meanAnomaly + 2 * meanElongationMoon)};
+      0.053 * math::sind(orbitPrimary.meanAnomaly + 2.0 * meanElongationMoon)};
   const Degree lonTerm6{
-      0.046 * math::sind(2 * meanElongationMoon - orbitPerturber.meanAnomaly)};
+      0.046
+      * math::sind(2.0 * meanElongationMoon - orbitPerturber.meanAnomaly)};
   const Degree lonTerm7{
       0.041
       * math::sind(orbitPrimary.meanAnomaly - orbitPerturber.meanAnomaly)};
@@ -340,9 +360,10 @@ PerturbationTraits<Planet::Moon>::ResultType calculatePerturbation(
       -0.031
       * math::sind(orbitPrimary.meanAnomaly + orbitPerturber.meanAnomaly)};
   const Degree lonTerm10{
-      -0.015 * math::sind(2 * argumentOfLatitudeMoon - 2 * meanElongationMoon)};
+      -0.015
+      * math::sind(2.0 * argumentOfLatitudeMoon - 2.0 * meanElongationMoon)};
   const Degree lonTerm11{
-      0.011 * math::sind(orbitPrimary.meanAnomaly - 4 * meanElongationMoon)};
+      0.011 * math::sind(orbitPrimary.meanAnomaly - 4.0 * meanElongationMoon)};
 
   // latitudal perturbation terms in degrees
   const Degree latTerm0{
@@ -355,8 +376,11 @@ PerturbationTraits<Planet::Moon>::ResultType calculatePerturbation(
                         * math::sind(orbitPrimary.meanAnomaly
                                      + argumentOfLatitudeMoon
                                      - 2.0 * meanElongationMoon)};
-  const Degree latTerm3{argumentOfLatitudeMoon + 2.0 * meanElongationMoon};
-  const Degree latTerm4{2.0 * orbitPrimary.meanAnomaly + meanElongationMoon};
+  const Degree latTerm3{
+      0.033 * math::sind(argumentOfLatitudeMoon + 2.0 * meanElongationMoon)};
+  const Degree latTerm4{
+      0.017
+      * math::sind(2.0 * orbitPrimary.meanAnomaly + argumentOfLatitudeMoon)};
 
   return PerturbationTraits<Planet::Moon>::ResultType{
       .r = 0.0,

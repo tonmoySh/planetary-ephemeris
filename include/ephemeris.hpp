@@ -2,7 +2,6 @@
 
 #include <chrono>
 #include <concepts>
-#include <cstdint>
 #include <optional>
 
 #include "constants.hpp"
@@ -99,13 +98,21 @@ RectangularCoordinate<P, O, Frame::Ecliptic> calculateEclipticCoordinate(
     const OrbitalElements<P>& orbit,
     const OrbitalPlanePosition<P>& orbitalPlane) noexcept;
 
-Hour calculateSiderealTime(
-    Hour universalTime, Degree horizonLongitude,
+Hour calculateLocalSiderealTime(
+    Hour universalTime, Degree terrestrialLongitude,
     const OrbitalElements<Planet::Sun>& orbitSun) noexcept;
 
-Degree calculateHorizonAscendantLongitude(Hour siderealTime,
+// Ecliptic longitude of the horizon descendant (west) point
+// Ecliptic latitude is 0 degrees by definition
+Degree calculateHorizonDescendantLongitude(Hour localSiderealTime,
+                                           Degree eclipticObliquity,
+                                           Degree terrestrialLatitude) noexcept;
+
+// Ecliptic longitude of the horizon ascendant (east) point
+// Ecliptic latitude is 0 degrees by definition
+Degree calculateHorizonAscendantLongitude(Hour localSiderealTime,
                                           Degree eclipticObliquity,
-                                          Degree horizonLatitude) noexcept;
+                                          Degree terrestrialLatitude) noexcept;
 
 // -- FRAME & ORIGIN TRANSFORMATION --
 
@@ -153,7 +160,8 @@ inline constexpr RectangularCoordinate<P, Origin::Geocentric, F> toGeocentric(
 
 // -- PRECESSION & PERTURBATION TERMS --
 
-Degree calculatePrecession(double epochYear, double dayNumber) noexcept;
+Degree calculateLongitudePrecessionOffsetFromEpoch(double epochYear,
+                                                   double dayNumber) noexcept;
 
 // Type trait - primary declaration
 template <Planet P>
