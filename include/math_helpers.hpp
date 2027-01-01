@@ -5,49 +5,53 @@
 #include "constants.hpp"
 #include "units.hpp"
 
+namespace eph::math::detail {
+
+// Helper for eph::Degree to (double)radian conversion
+inline constexpr double toRadian(Degree deg) noexcept {
+  return deg.value * constants::kRadiansPerDegree;
+}
+
+// Helper for (double)radian to eph::Degree conversion
+inline constexpr Degree toDegree(double rad) noexcept {
+  return Degree{rad * constants::kDegreesPerRadian};
+}
+}  // namespace eph::math::detail
+
 namespace eph::math {
 
 inline double sind(Degree deg) noexcept {
-  return std::sin(deg.value * constants::kRadianPerDegree);
+  return std::sin(detail::toRadian(deg));
 }
 
 inline double cosd(Degree deg) noexcept {
-  return std::cos(deg.value * constants::kRadianPerDegree);
+  return std::cos(detail::toRadian(deg));
 }
 
 inline double tand(Degree deg) noexcept {
-  return std::tan(deg.value * constants::kRadianPerDegree);
+  return std::tan(detail::toRadian(deg));
 }
 
 inline Degree asind(double val) noexcept {
-  return Degree{std::asin(val) / constants::kRadianPerDegree};
+  return detail::toDegree(std::asin(val));
 }
 
 inline Degree acosd(double val) noexcept {
-  return Degree{std::acos(val) / constants::kRadianPerDegree};
+  return detail::toDegree(std::acos(val));
 }
 
 inline Degree atand(double val) noexcept {
-  return Degree{std::atan(val) / constants::kRadianPerDegree};
+  return detail::toDegree(std::atan(val));
 }
 
 inline Degree atan2d(double y, double x) noexcept {
-  return Degree{std::atan2(y, x) / constants::kRadianPerDegree};
+  return detail::toDegree(std::atan2(y, x));
 }
 
-inline Degree normaliseAngle360(Degree deg) noexcept {
-  return (deg
-          - (constants::kDegreesPerFullCircle
-             * std::floor(deg / constants::kDegreesPerFullCircle)));
-}
-
-inline Degree normaliseAngle30(Degree deg) noexcept {
-  return (deg - Degree{30.0 * std::floor(deg.value / 30.0)});
-}
-
-inline Hour normaliseHour(Hour hr) noexcept {
-  return (
-      hr
-      - (constants::kHoursPerDay * std::floor(hr / constants::kHoursPerDay)));
+// Generic function template for value normalisation
+// keeps a `value` of type `T` within the bound [0, `period`)
+template <typename T>
+inline T normalise(T value, T period) noexcept {
+  return (value - (period * std::floor(value / period)));
 }
 }  // namespace eph::math
