@@ -246,7 +246,7 @@ RectangularCoordinate<P, O, Frame::Ecliptic> calculateEclipticCoordinate(
 }
 
 Hour calculateLocalSiderealTime(
-    Hour universalTime, Degree terrestrialLongitude,
+    Hour universalTime, const TerrestrialCoordinate& terrestrial,
     const OrbitalElements<Planet::Sun>& orbitSun) noexcept {
   const Hour meanLongitudeSun{
       calculateMeanLongitude<Planet::Sun>(orbitSun).toHour()};
@@ -256,7 +256,7 @@ Hour calculateLocalSiderealTime(
                                   // at 0:00
 
   return math::normalise<Hour>(
-      (gmst0 + universalTime + terrestrialLongitude.toHour()),
+      (gmst0 + universalTime + terrestrial.longitude.toHour()),
       constants::kHoursPerDay);
 }
 
@@ -264,23 +264,23 @@ Hour calculateLocalSiderealTime(
 // Ecliptic latitude is 0 degrees by definition
 Degree calculateHorizonDescendantLongitude(
     Hour localSiderealTime, Degree eclipticObliquity,
-    Degree terrestrialLatitude) noexcept {
+    const TerrestrialCoordinate& terrestrial) noexcept {
   const Degree localSiderealTimeInDeg{localSiderealTime.toDegree()};
   const double numerator{-math::cosd(localSiderealTimeInDeg)};
   const double denominator{
       (math::sind(localSiderealTimeInDeg) * math::cosd(eclipticObliquity))
-      + (math::tand(terrestrialLatitude) * math::sind(eclipticObliquity))};
+      + (math::tand(terrestrial.latitude) * math::sind(eclipticObliquity))};
   return math::normalise<Degree>(math::atan2d(numerator, denominator),
                                  constants::kDegreesPerFullCircle);
 }
 
 // Ecliptic longitude of the horizon ascendant (east) point
 // Ecliptic latitude is 0 degrees by definition
-Degree calculateHorizonAscendantLongitude(Hour localSiderealTime,
-                                          Degree eclipticObliquity,
-                                          Degree terrestrialLatitude) noexcept {
+Degree calculateHorizonAscendantLongitude(
+    Hour localSiderealTime, Degree eclipticObliquity,
+    const TerrestrialCoordinate& terrestrial) noexcept {
   const Degree horizonDescendantLongitude{calculateHorizonDescendantLongitude(
-      localSiderealTime, eclipticObliquity, terrestrialLatitude)};
+      localSiderealTime, eclipticObliquity, terrestrial)};
   return math::normalise<Degree>(
       (horizonDescendantLongitude + constants::kDegreesPerHalfCircle),
       constants::kDegreesPerFullCircle);  // the ascendant (east) and descendant

@@ -16,6 +16,11 @@ struct DateTime {
   std::uint8_t minute{0};
 };
 
+struct TerrestrialCoordinate {
+  Degree longitude{};
+  Degree latitude{};
+};
+
 enum class Planet : std::uint8_t {
   Sun,
   Moon,

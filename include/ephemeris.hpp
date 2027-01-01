@@ -99,20 +99,20 @@ RectangularCoordinate<P, O, Frame::Ecliptic> calculateEclipticCoordinate(
     const OrbitalPlanePosition<P>& orbitalPlane) noexcept;
 
 Hour calculateLocalSiderealTime(
-    Hour universalTime, Degree terrestrialLongitude,
+    Hour universalTime, const TerrestrialCoordinate& terrestrial,
     const OrbitalElements<Planet::Sun>& orbitSun) noexcept;
 
 // Ecliptic longitude of the horizon descendant (west) point
 // Ecliptic latitude is 0 degrees by definition
-Degree calculateHorizonDescendantLongitude(Hour localSiderealTime,
-                                           Degree eclipticObliquity,
-                                           Degree terrestrialLatitude) noexcept;
+Degree calculateHorizonDescendantLongitude(
+    Hour localSiderealTime, Degree eclipticObliquity,
+    const TerrestrialCoordinate& terrestrial) noexcept;
 
 // Ecliptic longitude of the horizon ascendant (east) point
 // Ecliptic latitude is 0 degrees by definition
-Degree calculateHorizonAscendantLongitude(Hour localSiderealTime,
-                                          Degree eclipticObliquity,
-                                          Degree terrestrialLatitude) noexcept;
+Degree calculateHorizonAscendantLongitude(
+    Hour localSiderealTime, Degree eclipticObliquity,
+    const TerrestrialCoordinate& terrestrial) noexcept;
 
 // -- FRAME & ORIGIN TRANSFORMATION --
 
