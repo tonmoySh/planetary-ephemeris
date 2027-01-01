@@ -1,8 +1,6 @@
 #pragma once
 
-#include <chrono>
 #include <concepts>
-#include <optional>
 
 #include "constants.hpp"
 #include "types.hpp"
@@ -40,37 +38,24 @@ OrbitalElements<Planet::Saturn> getOrbitalElements<Planet::Saturn>(
 // -- ORBITAL & EPHEMERIS CALCULATIONS --
 
 // Day number since 1999 December 31, 00:00 UT (d = 0.0)
-inline constexpr std::optional<double> getDayNumberUt(DateTime dt) noexcept {
-  const std::chrono::year_month_day ymd{
-      std::chrono::year{static_cast<int>(dt.year)},
-      std::chrono::month{static_cast<unsigned>(dt.month)},
-      std::chrono::day{static_cast<unsigned>(dt.day)}};
-
-  // reject invalid (non-calendar) date and time
-  if (!ymd.ok() || dt.hour > 23 || dt.minute > 59) {
-    return std::nullopt;
-  }
-
-  const Hour timeUT{static_cast<double>(dt.hour)
-                    + static_cast<double>(dt.minute)
-                          / constants::kMinutesPerHour};
-
+inline constexpr double getDayNumberUt(DateTime dt) noexcept {
+  const Hour timeUT{dt.toFractionalHour()};
   // the following formula is valid for the entire Gregorian Calendar
   // here the division operations must be integer divisions
   const long long dayNumberInteger{
-      367 * static_cast<long long>(dt.year)
+      367 * static_cast<long long>(dt.year())
       - 7
-            * (static_cast<long long>(dt.year)
-               + (static_cast<long long>(dt.month) + 9) / 12)
+            * (static_cast<long long>(dt.year())
+               + (static_cast<long long>(dt.month()) + 9) / 12)
             / 4
       - 3
-            * ((static_cast<long long>(dt.year)
-                + (static_cast<long long>(dt.month) - 9) / 7)
+            * ((static_cast<long long>(dt.year())
+                + (static_cast<long long>(dt.month()) - 9) / 7)
                    / 100
                + 1)
             / 4
-      + 275 * static_cast<long long>(dt.month) / 9
-      + static_cast<long long>(dt.day) - 730515};
+      + 275 * static_cast<long long>(dt.month()) / 9
+      + static_cast<long long>(dt.day()) - 730515};
 
   return (static_cast<double>(dayNumberInteger)
           + timeUT / constants::kHoursPerDay);

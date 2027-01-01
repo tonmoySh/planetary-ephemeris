@@ -15,5 +15,4 @@ inline constexpr Hour kHoursPerHalfDay{kHoursPerDay / 2.0};
 inline constexpr double pi{std::numbers::pi};
 inline constexpr double kRadiansPerDegree{pi / kDegreesPerHalfCircle.value};
 inline constexpr double kDegreesPerRadian{1.0 / kRadiansPerDegree};
-inline constexpr double kMinutesPerHour{60.0};
 }  // namespace eph::constants
