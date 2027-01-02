@@ -1,27 +1,40 @@
 #include "ephemeris.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 #include "constants.hpp"
 #include "math_helpers.hpp"
 #include "units.hpp"
 
+namespace {
+eph::Degree wrapDegree(eph::Degree value) noexcept {
+  return eph::math::wrap<eph::Degree>(value,
+                                      eph::constants::kDegreesPerFullCircle);
+}
+
+eph::Hour wrapHour(eph::Hour value) noexcept {
+  return eph::math::wrap<eph::Hour>(value, eph::constants::kHoursPerDay);
+}
+
+constexpr eph::Degree clampInclination(eph::Degree value) noexcept {
+  return std::clamp<eph::Degree>(value, eph::Degree{0.0},
+                                 eph::constants::kDegreesPerHalfCircle);
+}
+}  // namespace
 namespace eph {
 // Orbital elements - explicit specialisation for Sun
 template <>
 OrbitalElements<Planet::Sun> getOrbitalElements<Planet::Sun>(
     double dayNumber) noexcept {
   return OrbitalElements<Planet::Sun>{
-      .longitudeOfAscendingNode = {0.0},
-      .inclination = {0.0},
+      .longitudeOfAscendingNode = Degree{0.0},
+      .inclination = Degree{0.0},
       .argumentOfPerihelion =
-          math::normalise<Degree>(Degree{282.9404 + 4.70935E-5 * dayNumber},
-                                  constants::kDegreesPerFullCircle),
+          wrapDegree(Degree{282.9404 + 4.70935E-5 * dayNumber}),
       .semiMajorAxis = 1.0,
       .eccentricity = 0.016709 - 1.151E-9 * dayNumber,
-      .meanAnomaly =
-          math::normalise<Degree>(Degree{356.0470 + 0.9856002585 * dayNumber},
-                                  constants::kDegreesPerFullCircle)};
+      .meanAnomaly = wrapDegree(Degree{356.0470 + 0.9856002585 * dayNumber})};
 }
 
 // Orbital elements - explicit specialisation for Moon
@@ -30,17 +43,13 @@ OrbitalElements<Planet::Moon> getOrbitalElements<Planet::Moon>(
     double dayNumber) noexcept {
   return OrbitalElements<Planet::Moon>{
       .longitudeOfAscendingNode =
-          math::normalise<Degree>(Degree{125.1228 - 0.0529538083 * dayNumber},
-                                  constants::kDegreesPerFullCircle),
-      .inclination = {5.1454},
+          wrapDegree(Degree{125.1228 - 0.0529538083 * dayNumber}),
+      .inclination = Degree{5.1454},
       .argumentOfPerihelion =
-          math::normalise<Degree>(Degree{318.0634 + 0.1643573223 * dayNumber},
-                                  constants::kDegreesPerFullCircle),
+          wrapDegree(Degree{318.0634 + 0.1643573223 * dayNumber}),
       .semiMajorAxis = 60.2666,
       .eccentricity = 0.054900,
-      .meanAnomaly =
-          math::normalise<Degree>(Degree{115.3654 + 13.0649929509 * dayNumber},
-                                  constants::kDegreesPerFullCircle)};
+      .meanAnomaly = wrapDegree(Degree{115.3654 + 13.0649929509 * dayNumber})};
 }
 
 // Orbital elements - explicit specialisation for Mercury
@@ -49,19 +58,13 @@ OrbitalElements<Planet::Mercury> getOrbitalElements<Planet::Mercury>(
     double dayNumber) noexcept {
   return OrbitalElements<Planet::Mercury>{
       .longitudeOfAscendingNode =
-          math::normalise<Degree>(Degree{48.3313 + 3.24587E-5 * dayNumber},
-                                  constants::kDegreesPerFullCircle),
-      .inclination =
-          math::normalise<Degree>(Degree{7.0047 + 5.00E-8 * dayNumber},
-                                  constants::kDegreesPerFullCircle),
+          wrapDegree(Degree{48.3313 + 3.24587E-5 * dayNumber}),
+      .inclination = clampInclination(Degree{7.0047 + 5.00E-8 * dayNumber}),
       .argumentOfPerihelion =
-          math::normalise<Degree>(Degree{29.1241 + 1.01444E-5 * dayNumber},
-                                  constants::kDegreesPerFullCircle),
+          wrapDegree(Degree{29.1241 + 1.01444E-5 * dayNumber}),
       .semiMajorAxis = 0.387098,
       .eccentricity = 0.205635 + 5.59E-10 * dayNumber,
-      .meanAnomaly =
-          math::normalise<Degree>(Degree{168.6562 + 4.0923344368 * dayNumber},
-                                  constants::kDegreesPerFullCircle)};
+      .meanAnomaly = wrapDegree(Degree{168.6562 + 4.0923344368 * dayNumber})};
 }
 
 // Orbital elements - explicit specialisation for Venus
@@ -70,19 +73,13 @@ OrbitalElements<Planet::Venus> getOrbitalElements<Planet::Venus>(
     double dayNumber) noexcept {
   return OrbitalElements<Planet::Venus>{
       .longitudeOfAscendingNode =
-          math::normalise<Degree>(Degree{76.6799 + 2.46590E-5 * dayNumber},
-                                  constants::kDegreesPerFullCircle),
-      .inclination =
-          math::normalise<Degree>(Degree{3.3946 + 2.75E-8 * dayNumber},
-                                  constants::kDegreesPerFullCircle),
+          wrapDegree(Degree{76.6799 + 2.46590E-5 * dayNumber}),
+      .inclination = clampInclination(Degree{3.3946 + 2.75E-8 * dayNumber}),
       .argumentOfPerihelion =
-          math::normalise<Degree>(Degree{54.8910 + 1.38374E-5 * dayNumber},
-                                  constants::kDegreesPerFullCircle),
+          wrapDegree(Degree{54.8910 + 1.38374E-5 * dayNumber}),
       .semiMajorAxis = 0.72330,
       .eccentricity = 0.006773 - 1.302E-9 * dayNumber,
-      .meanAnomaly =
-          math::normalise<Degree>(Degree{48.0052 + 1.6021302244 * dayNumber},
-                                  constants::kDegreesPerFullCircle)};
+      .meanAnomaly = wrapDegree(Degree{48.0052 + 1.6021302244 * dayNumber})};
 }
 
 // Orbital elements - explicit specialisation for Mars
@@ -91,19 +88,13 @@ OrbitalElements<Planet::Mars> getOrbitalElements<Planet::Mars>(
     double dayNumber) noexcept {
   return OrbitalElements<Planet::Mars>{
       .longitudeOfAscendingNode =
-          math::normalise<Degree>(Degree{49.5574 + 2.11081E-5 * dayNumber},
-                                  constants::kDegreesPerFullCircle),
-      .inclination =
-          math::normalise<Degree>(Degree{1.8497 - 1.78E-8 * dayNumber},
-                                  constants::kDegreesPerFullCircle),
+          wrapDegree(Degree{49.5574 + 2.11081E-5 * dayNumber}),
+      .inclination = clampInclination(Degree{1.8497 - 1.78E-8 * dayNumber}),
       .argumentOfPerihelion =
-          math::normalise<Degree>(Degree{286.5016 + 2.92961E-5 * dayNumber},
-                                  constants::kDegreesPerFullCircle),
+          wrapDegree(Degree{286.5016 + 2.92961E-5 * dayNumber}),
       .semiMajorAxis = 1.523688,
       .eccentricity = 0.093405 + 2.516E-9 * dayNumber,
-      .meanAnomaly =
-          math::normalise<Degree>(Degree{18.6021 + 0.5240207766 * dayNumber},
-                                  constants::kDegreesPerFullCircle)};
+      .meanAnomaly = wrapDegree(Degree{18.6021 + 0.5240207766 * dayNumber})};
 }
 
 // Orbital elements - explicit specialisation for Jupiter
@@ -112,19 +103,13 @@ OrbitalElements<Planet::Jupiter> getOrbitalElements<Planet::Jupiter>(
     double dayNumber) noexcept {
   return OrbitalElements<Planet::Jupiter>{
       .longitudeOfAscendingNode =
-          math::normalise<Degree>(Degree{100.4542 + 2.76854E-5 * dayNumber},
-                                  constants::kDegreesPerFullCircle),
-      .inclination =
-          math::normalise<Degree>(Degree{1.3030 - 1.557E-7 * dayNumber},
-                                  constants::kDegreesPerFullCircle),
+          wrapDegree(Degree{100.4542 + 2.76854E-5 * dayNumber}),
+      .inclination = clampInclination(Degree{1.3030 - 1.557E-7 * dayNumber}),
       .argumentOfPerihelion =
-          math::normalise<Degree>(Degree{273.8777 + 1.64505E-5 * dayNumber},
-                                  constants::kDegreesPerFullCircle),
+          wrapDegree(Degree{273.8777 + 1.64505E-5 * dayNumber}),
       .semiMajorAxis = 5.20256,
       .eccentricity = 0.048498 + 4.469E-9 * dayNumber,
-      .meanAnomaly =
-          math::normalise<Degree>(Degree{19.8950 + 0.0830853001 * dayNumber},
-                                  constants::kDegreesPerFullCircle)};
+      .meanAnomaly = wrapDegree(Degree{19.8950 + 0.0830853001 * dayNumber})};
 }
 
 // Orbital elements - explicit specialisation for Saturn
@@ -133,44 +118,35 @@ OrbitalElements<Planet::Saturn> getOrbitalElements<Planet::Saturn>(
     double dayNumber) noexcept {
   return OrbitalElements<Planet::Saturn>{
       .longitudeOfAscendingNode =
-          math::normalise<Degree>(Degree{113.6634 + 2.38980E-5 * dayNumber},
-                                  constants::kDegreesPerFullCircle),
-      .inclination =
-          math::normalise<Degree>(Degree{2.4886 - 1.081E-7 * dayNumber},
-                                  constants::kDegreesPerFullCircle),
+          wrapDegree(Degree{113.6634 + 2.38980E-5 * dayNumber}),
+      .inclination = clampInclination(Degree{2.4886 - 1.081E-7 * dayNumber}),
       .argumentOfPerihelion =
-          math::normalise<Degree>(Degree{339.3939 + 2.97661E-5 * dayNumber},
-                                  constants::kDegreesPerFullCircle),
+          wrapDegree(Degree{339.3939 + 2.97661E-5 * dayNumber}),
       .semiMajorAxis = 9.55475,
       .eccentricity = 0.055546 - 9.499E-9 * dayNumber,
-      .meanAnomaly =
-          math::normalise<Degree>(Degree{316.9670 + 0.0334442282 * dayNumber},
-                                  constants::kDegreesPerFullCircle)};
+      .meanAnomaly = wrapDegree(Degree{316.9670 + 0.0334442282 * dayNumber})};
 }
 
 // -- ORBITAL & EPHEMERIS CALCULATIONS --
 
 Degree getEclipticObliquity(double dayNumber) noexcept {
-  return (math::normalise<Degree>(Degree{23.4393 - 3.563E-7 * dayNumber},
-                                  constants::kDegreesPerFullCircle));
+  return wrapDegree(Degree{23.4393 - 3.563E-7 * dayNumber});
 }
 
 template <Planet P>
 Degree calculateMeanLongitude(const OrbitalElements<P>& orbit) noexcept {
-  return (math::normalise<Degree>(
-      (orbit.longitudeOfAscendingNode + orbit.argumentOfPerihelion
-       + orbit.meanAnomaly),
-      constants::kDegreesPerFullCircle));
+  return wrapDegree(orbit.longitudeOfAscendingNode + orbit.argumentOfPerihelion
+                    + orbit.meanAnomaly);
 }
 
 template <Planet P>
 Degree calculateFirstOrderEccentricAnomaly(
     const OrbitalElements<P>& orbit) noexcept {
-  return (math::normalise<Degree>(
+  return wrapDegree(
       orbit.meanAnomaly
       + constants::kDegreesPerRadian * orbit.eccentricity
             * math::sind(orbit.meanAnomaly)
-            * (1.0 + orbit.eccentricity * math::cosd(orbit.meanAnomaly))));
+            * (1.0 + orbit.eccentricity * math::cosd(orbit.meanAnomaly)));
 }
 
 template <Planet P>
@@ -180,15 +156,15 @@ Degree calculateEccentricAnomaly(const OrbitalElements<P>& orbit,
   Degree eccentricAnomaly{firstOrderEccentricAnomaly};
   double difference{1.0};
   while (difference >= accuracy) {
-    eccentricAnomaly = math::normalise<Degree>(
-        firstOrderEccentricAnomaly
-        - (firstOrderEccentricAnomaly
-           - constants::kDegreesPerRadian * orbit.eccentricity
-                 * math::sind(firstOrderEccentricAnomaly)
-           - orbit.meanAnomaly)
-              / (1.0
-                 - orbit.eccentricity
-                       * math::cosd(firstOrderEccentricAnomaly)));
+    eccentricAnomaly =
+        wrapDegree(firstOrderEccentricAnomaly
+                   - (firstOrderEccentricAnomaly
+                      - constants::kDegreesPerRadian * orbit.eccentricity
+                            * math::sind(firstOrderEccentricAnomaly)
+                      - orbit.meanAnomaly)
+                         / (1.0
+                            - orbit.eccentricity
+                                  * math::cosd(firstOrderEccentricAnomaly)));
     difference =
         std::abs((eccentricAnomaly - firstOrderEccentricAnomaly).value);
     firstOrderEccentricAnomaly = eccentricAnomaly;
@@ -250,14 +226,12 @@ Hour calculateLocalSiderealTime(
     const OrbitalElements<Planet::Sun>& orbitSun) noexcept {
   const Hour meanLongitudeSun{
       calculateMeanLongitude<Planet::Sun>(orbitSun).toHour()};
-  const Hour gmst0{math::normalise<Hour>(
-      (meanLongitudeSun + constants::kHoursPerHalfDay),
-      constants::kHoursPerDay)};  // sidereal time at Greenwich Meridian
-                                  // at 0:00
+  const Hour gmst0{
+      wrapHour(meanLongitudeSun
+               + constants::kHoursPerHalfDay)};  // sidereal time at Greenwich
+                                                 // Meridian at 0:00
 
-  return math::normalise<Hour>(
-      (gmst0 + universalTime + terrestrial.longitude.toHour()),
-      constants::kHoursPerDay);
+  return wrapHour(gmst0 + universalTime + terrestrial.longitude.toHour());
 }
 
 // Ecliptic longitude of the horizon descendant (west) point
@@ -270,8 +244,7 @@ Degree calculateHorizonDescendantLongitude(
   const double denominator{
       (math::sind(localSiderealTimeInDeg) * math::cosd(eclipticObliquity))
       + (math::tand(terrestrial.latitude) * math::sind(eclipticObliquity))};
-  return math::normalise<Degree>(math::atan2d(numerator, denominator),
-                                 constants::kDegreesPerFullCircle);
+  return wrapDegree(math::atan2d(numerator, denominator));
 }
 
 // Ecliptic longitude of the horizon ascendant (east) point
@@ -281,10 +254,11 @@ Degree calculateHorizonAscendantLongitude(
     const TerrestrialCoordinate& terrestrial) noexcept {
   const Degree horizonDescendantLongitude{calculateHorizonDescendantLongitude(
       localSiderealTime, eclipticObliquity, terrestrial)};
-  return math::normalise<Degree>(
-      (horizonDescendantLongitude + constants::kDegreesPerHalfCircle),
-      constants::kDegreesPerFullCircle);  // the ascendant (east) and descendant
-                                          // (west) points are 180 degrees apart
+  return wrapDegree(
+      horizonDescendantLongitude
+      + constants::kDegreesPerHalfCircle);  // the ascendant (east) and
+                                            // descendant (west) points are 180
+                                            // degrees apart
 }
 
 // -- FRAME & ORIGIN TRANSFORMATION --

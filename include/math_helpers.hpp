@@ -48,10 +48,9 @@ inline Degree atan2d(double y, double x) noexcept {
   return detail::toDegree(std::atan2(y, x));
 }
 
-// Generic function template for value normalisation
-// keeps a `value` of type `T` within the bound [0, `period`)
+// Wraps a periodic value of type T into the half-open interval [0, period)
 template <typename T>
-inline T normalise(T value, T period) noexcept {
+inline T wrap(T value, T period) noexcept {
   return (value - (period * std::floor(value / period)));
 }
 }  // namespace eph::math
