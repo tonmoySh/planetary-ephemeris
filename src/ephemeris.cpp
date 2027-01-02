@@ -356,8 +356,13 @@ PerturbationTraits<Planet::Moon>::ResultType calculatePerturbation(
       0.017
       * math::sind(2.0 * orbitPrimary.meanAnomaly + argumentOfLatitudeMoon)};
 
+  // distance perturbation terms in Earth radii
+  const double distTerm0{
+      -0.58 * math::cosd(orbitPrimary.meanAnomaly - 2.0 * meanElongationMoon)};
+  const double distTerm1{-0.46 * math::cosd(2.0 * meanElongationMoon)};
+
   return PerturbationTraits<Planet::Moon>::ResultType{
-      .r = 0.0,
+      .r = distTerm0 + distTerm1,
       .longitude = lonTermEvection + lonTermVariation + lonTermYearlyEquation
                    + lonTerm3 + lonTerm4 + lonTerm5 + lonTerm6 + lonTerm7
                    + lonTermParallacticEquation + lonTerm9 + lonTerm10
@@ -401,7 +406,7 @@ PerturbationTraits<Planet::Jupiter>::ResultType calculatePerturbation(
       .r = 0.0,
       .longitude = helioLonTerm0 + helioLonTerm1 + helioLonTerm2 + helioLonTerm3
                    + helioLonTerm4 + helioLonTerm5 + helioLonTerm6,
-      .latitude = {0.0}};
+      .latitude = Degree{0.0}};
 }
 
 PerturbationTraits<Planet::Saturn>::ResultType calculatePerturbation(
